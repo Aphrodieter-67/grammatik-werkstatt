@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Grammatik">
+<meta name="theme-color" content="#fbfdff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Grammatik-Werkstatt</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfdff,#13203a);--line:light-dark(#d6e4f5,#22345a);--ink:light-dark(#1d3a8a,#e6edff);--soft:light-dark(#5b6b8c,#a9b8d9);--card:light-dark(#fff,#1a2a4a);--yel:#ffcc2e;--red:light-dark(#d9302a,#ff7a70);--ok:light-dark(#1f8a4c,#5fd394);--org:#ff9f1c;--grn:#1f9a48;--blu:#2563d9;--pink:#ff5fa2;--sky:#2ec4e6;--vio:#8b5cf6}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:17px/1.5 Andika,"Chalkboard SE","Comic Sans MS",system-ui,sans-serif;overflow-x:clip;background:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+main{max-width:860px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+h1{font-size:clamp(28px,6.5vw,44px);line-height:1.05;margin:0}
+.score{display:flex;gap:8px;align-items:center;font-weight:700}
+.score b{background:var(--yel);color:#1d2a4a;border-radius:999px;padding:3px 14px}
+.opts,.merk{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:0 14px;margin-bottom:12px}
+.opts summary,.merk summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font-weight:700;gap:8px;flex-wrap:wrap}
+.opts summary small{font-weight:400;color:var(--soft)}
+.lab{font-size:14px;font-weight:700;color:var(--soft);margin:2px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
+.seg button{min-height:44px;padding:6px 14px;border:2px solid var(--c);background:var(--card);border-radius:12px}
+.seg button[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--c),#000 30%)}
+.info{font-size:14px;color:var(--soft);margin:0 0 14px}
+.merk .body{padding-bottom:12px;font-size:16px}
+.merk h3{margin:12px 0 4px;font-size:18px}
+.merk p{margin:2px 0}
+.merk .chip{display:inline-block;padding:0 8px;border-radius:8px;color:#fff;font-weight:700}
+
+.track{display:flex;gap:6px;margin:0 0 12px}
+.track i{flex:1;height:14px;border-radius:7px;background:var(--line)}
+.track i:nth-child(4n+1){--t:var(--red)}.track i:nth-child(4n+2){--t:var(--org)}.track i:nth-child(4n+3){--t:var(--grn)}.track i:nth-child(4n){--t:var(--blu)}
+.track i.now{background:var(--t);opacity:.4}.track i.g{background:var(--t);box-shadow:0 0 0 3px var(--yel)}.track i.b{background:var(--t)}.track i.s{background:var(--soft)}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:clamp(16px,4vw,30px);box-shadow:8px 8px 0 var(--sh,var(--pink));position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:linear-gradient(90deg,var(--red) 0 20%,var(--org) 0 40%,var(--yel) 0 60%,var(--grn) 0 80%,var(--blu) 0)}
+.how{color:var(--soft);margin:4px 0 6px;font-size:15px}
+.task{font-weight:700;font-size:clamp(18px,4.6vw,22px);margin:0 0 12px}
+.pens{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pens button{min-height:46px;padding:6px 12px;border-radius:14px;border:3px solid var(--c);background:var(--card);font-weight:700;font-size:16px;display:flex;align-items:center;gap:6px}
+.pens button::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c)}
+.pens button.on{background:var(--c);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--c),#000 35%)}
+.pens button.on::before{background:#fff}
+.pens .rub{--c:var(--soft)}
+.sent{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 6px;font-size:clamp(22px,5.6vw,30px);font-weight:700;line-height:1.2;margin:4px 0 20px}
+.tk{position:relative;min-width:66px;min-height:50px;padding:6px 10px 14px;border:3px solid transparent;border-radius:12px;background:light-dark(#f1f5fc,#22345a);font-size:inherit;font-weight:700;color:var(--ink);transition:background .15s}
+.tk.ch{border:2px dashed var(--soft)}
+.tk[data-m]:not([data-m=""]){background:color-mix(in srgb,var(--c),var(--card) 78%);border:3px solid var(--c)}
+.tk::after{content:attr(data-tag);position:absolute;left:0;right:0;bottom:1px;font-size:11px;line-height:1;font-weight:700;color:var(--c);text-align:center}
+.tk.bad{outline:3px solid var(--red);outline-offset:2px;animation:shake .35s}
+.tk.fix{outline:3px dashed var(--org);outline-offset:2px}
+.tk:disabled{cursor:default}
+.tw{display:inline-flex;align-items:center;gap:2px}
+@keyframes shake{25%{translate:-4px 0}75%{translate:4px 0}}
+.show{font-size:clamp(22px,5.6vw,30px);font-weight:700;line-height:1.3;margin:4px 0 18px}
+.show u{text-decoration-color:var(--red);text-decoration-thickness:3px;text-underline-offset:5px}
+.hole{display:inline-block;width:.8em;height:1em;border:2px dashed var(--soft);border-radius:6px;vertical-align:-.1em;margin-left:2px}
+.gap{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--soft);text-align:center;color:var(--blu)}
+.ch3{display:grid;gap:10px;margin-bottom:16px}
+.ch3.two{grid-template-columns:1fr 1fr}.ch3.two button{font-size:17px;padding:8px 8px;hyphens:manual}
+.ch3 button{min-height:54px;padding:8px 14px;border-radius:14px;border:3px solid var(--ink);background:var(--card);font-size:19px;font-weight:700;box-shadow:0 4px 0 var(--ink);text-align:center}
+.ch3 button small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+.ch3 button:active{translate:0 3px;box-shadow:0 1px 0 var(--ink)}
+.ch3 button.bad{border-color:var(--red);background:light-dark(#fdeceb,#45222a);color:var(--red);animation:shake .35s}
+.ch3 button.ok{border-color:var(--ok);background:light-dark(#e9f8ef,#173b2b);color:var(--ok)}
+.ch3 button.fix{border-color:var(--org);background:light-dark(#fff1dc,#3d2f17)}
+.ch3 button:disabled{cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:48px;padding:8px 20px;border-radius:14px;border:3px solid var(--ink);background:var(--yel);color:#1d2a4a;font-weight:700;font-size:18px}
+.btn.alt{background:var(--card);color:var(--ink)}
+
+.why{margin-top:18px;background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:clamp(16px,4vw,26px);box-shadow:8px 8px 0 var(--sky)}
+.why h2{margin:0 0 4px;font-size:clamp(22px,5vw,28px)}
+.why .right{font-size:clamp(19px,5vw,24px);font-weight:700;margin:0 0 14px;color:var(--grn)}
+.why ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.why li{border-radius:14px;padding:12px 14px;background:light-dark(#f3f7fd,#1f3157);border-left:6px solid var(--ok)}
+.why li.x{border-left-color:var(--red)}
+.why li.f{border-left-color:var(--org)}
+.why .snip{font-weight:700;font-size:20px;margin-bottom:4px}
+.why .tag{display:inline-block;padding:0 8px;border-radius:8px;color:#fff;font-size:15px;margin-left:6px;vertical-align:2px}
+.why p{margin:2px 0 0;font-size:16px}
+.why .you{font-size:14px;color:var(--soft)}
+.why .ump{background:light-dark(#fff7d6,#3a3418);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:16px}
+.joke{margin:0 0 16px;padding:12px 16px;border-radius:16px;background:var(--yel);color:#1d2a4a;font-weight:700;font-size:clamp(17px,4.4vw,21px);border:3px solid #1d2a4a;box-shadow:5px 5px 0 var(--pink);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.4) rotate(-6deg);opacity:0}}
+.boom{position:fixed;width:10px;height:14px;top:-16px;border-radius:2px;pointer-events:none;animation:fall 1.4s ease-in forwards;z-index:99}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:0}}
+.owl{display:flex;gap:12px;align-items:center;margin-top:16px}
+.owl svg{flex:none;width:60px;height:68px}
+.bub{background:light-dark(#fff7d6,#3a3418);border:2px solid var(--ink);border-radius:16px;padding:10px 14px;position:relative;font-size:16px}
+.bub::before{content:"";position:absolute;left:-10px;top:22px;border:8px solid transparent;border-right-color:var(--ink);border-left:0}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+.end{text-align:center}.end .big{font-size:clamp(44px,11vw,72px);line-height:1;color:var(--org);margin:10px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1 aria-label="Grammatik-Werkstatt"><span style="color:var(--red)">Gram</span><span style="color:var(--org)">ma</span><span style="color:var(--grn)">tik</span>-<span style="color:var(--blu)">Werk</span><span style="color:var(--pink)">statt</span></h1>
+<div class="score"><span>Punkte</span><b id="pts">0</b></div>
+</header>
+<details class="opts"><summary id="sum">Einstellungen</summary>
+<p class="lab">Thema</p><div class="seg" id="setT"></div>
+<p class="lab">Stufe</p><div class="seg" id="setL"></div>
+<p class="info" id="info"></p></details>
+<details class="merk"><summary>📒 Merkzettel</summary><div class="body" id="merk"></div></details>
+
+<div class="track" id="track"></div>
+<section class="card" id="card" aria-live="polite"></section>
+<div id="why"></div>
+<div class="owl">
+<svg viewBox="0 0 64 72" aria-hidden="true"><ellipse cx="32" cy="42" rx="26" ry="28" fill="#8a5a2b"/><ellipse cx="32" cy="50" rx="16" ry="18" fill="#e8c89a"/><path d="M8 20 L16 4 L24 18Z M56 20 L48 4 L40 18Z" fill="#8a5a2b"/><circle cx="21" cy="30" r="11" fill="#fff"/><circle cx="43" cy="30" r="11" fill="#fff"/><circle cx="22" cy="31" r="5" fill="#1d2a4a"/><circle cx="42" cy="31" r="5" fill="#1d2a4a"/><path d="M28 38 L32 46 L36 38Z" fill="#ffb21e"/></svg>
+<div class="bub" id="owl">Hallo! Willkommen in der Grammatik-Werkstatt.</div>
+</div>
+<p class="note">So geht’s: Oben wählst du Thema und Stufe. Beim Markieren tippst du zuerst auf eine Farbe und dann auf die Wörter. Nach jeder Aufgabe erfährst du, warum es so ist. <a href="/datenschutz.html" style="color:inherit">Datenschutz</a></p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ================= WORTARTEN =================
+   Wort{N der} = Nomen mit Begleiter · Wort{N die Kinder} = ganzer Ausdruck · Wort{N} = Name
+   Wort{V bellen} = Verb mit Grundform · Wort{A klein} = Adjektiv mit Grundform · |Text = eigene Erklärung
+   Wörter ohne {} sind andere Wortarten. */
+const WA={
+1:['Der Hund{N der} bellt{V bellen} laut{A}.','Die Katze{N die} schläft{V schlafen} auf dem Sofa{N das}.','Mein Bruder{N der} isst{V essen} einen Apfel{N der}.','Lena{N} spielt{V spielen} mit dem Ball{N der}.','Im Garten{N der} blüht{V blühen} eine Rose{N die}.','Der Lehrer{N der} schreibt{V schreiben} an die Tafel{N die}.','Oma{N die} backt{V backen} einen Kuchen{N der}.','Das Pferd{N das} frisst{V fressen} Heu{N das}.','Am Morgen{N der} trinkt{V trinken} Papa{N der} Kakao{N der}.','Die Kinder{N die Kinder|„Kinder“ ist die Mehrzahl von „das Kind“. In der Mehrzahl heißt der Begleiter immer „die“.} bauen{V bauen} eine Burg{N die} aus Sand{N der}.','Der Vogel{N der} sitzt{V sitzen} auf dem Dach{N das}.','Tim{N} liest{V lesen} ein Buch{N das}.'],
+2:['Die Ente{N die} schwimmt{V schwimmen} im Teich{N der}.','Paul{N} rennt{V rennen} zur Schule{N die}.','Wir malen{V malen} ein Bild{N das}.','Der Bäcker{N der} verkauft{V verkaufen} Brötchen{N die Brötchen|Ein Brötchen, viele Brötchen: Hier steht die Mehrzahl.}.','Mama{N die} kocht{V kochen} Nudeln{N die Nudeln}.','Ich höre{V hören} Musik{N die}.','Die Sonne{N die} scheint{V scheinen} hell{A}.','Lisa{N} schenkt{V schenken} ihrer Freundin{N die} eine Blume{N die}.','Der Frosch{N der} springt{V springen} ins Wasser{N das}.','Im Winter{N der} fällt{V fallen} Schnee{N der}.','Der Wind{N der} weht{V wehen} durch die Bäume{N die Bäume|„Bäume“ ist die Mehrzahl von „der Baum“.}.','Ben{N} trägt{V tragen} eine Mütze{N die}.'],
+3:['Der kleine{A klein} Hund{N der} bellt{V bellen}.','Die rote{A rot} Rose{N die} duftet{V duften} gut{A}.','Mein Opa{N der} hat{V haben} einen langen{A lang} Bart{N der}.','Die Suppe{N die} ist{V sein|„ist“ kommt von „sein“. Auch „sein“ ist ein Verb, obwohl man dabei nichts tut.} heiß{A}.','Das neue{A neu} Fahrrad{N das} glänzt{V glänzen}.','Der Elefant{N der} ist{V sein|„ist“ kommt von „sein“. Auch „sein“ ist ein Verb.} groß{A} und stark{A}.','Lea{N} trinkt{V trinken} kalte{A kalt} Milch{N die}.','Der schnelle{A schnell} Fuchs{N der} jagt{V jagen} eine Maus{N die}.','Im dunklen{A dunkel} Wald{N der} wohnt{V wohnen} eine alte{A alt} Eule{N die}.','Die Kinder{N die Kinder} singen{V singen} ein lustiges{A lustig} Lied{N das}.','Das Eis{N das} schmeckt{V schmecken} süß{A}.','Tom{N} hat{V haben} eine blaue{A blau} Jacke{N die}.'],
+4:['Gestern fand{V finden|„fand“ ist die Vergangenheit von „finden“.} Mia{N} einen glänzenden{A glänzend} Stein{N der} am Strand{N der}.','Der freundliche{A freundlich} Busfahrer{N der} wartete{V warten} geduldig{A} auf die Kinder{N die Kinder}.','Meine Schwester{N die} malt{V malen} mit bunten{A bunt} Stiften{N die Stifte|„Stiften“ kommt von „die Stifte“, der Mehrzahl von „der Stift“.} ein riesiges{A riesig} Bild{N das}.','Im Herbst{N der} fallen{V fallen} gelbe{A gelb} und braune{A braun} Blätter{N die Blätter|„Blätter“ ist die Mehrzahl von „das Blatt“.} von den Bäumen{N die Bäume|„Bäumen“ kommt von „die Bäume“, der Mehrzahl von „der Baum“.}.','Der Zauberer{N der} trug{V tragen|„trug“ ist die Vergangenheit von „tragen“.} einen spitzen{A spitz} Hut{N der} und einen langen{A lang} Mantel{N der}.','Nach der Schule{N die} spielen{V spielen} wir oft im großen{A groß} Park{N der}.','Die mutige{A mutig} Katze{N die} kletterte{V klettern} auf den höchsten{A hoch|„höchsten“ kommt von „hoch“: hoch – höher – am höchsten.} Baum{N der}.','Oma{N die} erzählt{V erzählen} uns eine spannende{A spannend} Geschichte{N die}.','Der Regen{N der} prasselte{V prasseln} laut{A} gegen das Fenster{N das}.','Am Abend{N der} war{V sein|„war“ ist die Vergangenheit von „sein“.} der Himmel{N der} rot{A}.','Die müden{A müde} Wanderer{N die Wanderer} schliefen{V schlafen|„schliefen“ ist die Vergangenheit von „schlafen“.} in einer kleinen{A klein} Hütte{N die}.','Ein frecher{A frech} Affe{N der} klaute{V klauen} dem Tierpfleger{N der} die Banane{N die}.'],
+5:['Das Schwimmen{N das|Hier ist „Schwimmen“ ein Nomen! Mit dem Begleiter „das“ davor wird aus dem Verb „schwimmen“ ein Nomen – deshalb schreibt man es groß.} macht{V machen} mir großen{A groß} Spaß{N der|Auch „Spaß“ kann man nicht anfassen. Trotzdem ist es ein Nomen: der Spaß.}.','Meine Angst{N die|Gefühle kann man nicht anfassen. Trotzdem sind sie Nomen: die Angst.} verschwand{V verschwinden|„verschwand“ ist die Vergangenheit von „verschwinden“.} schnell{A}.','Beim Lesen{N das|„beim Lesen“: Das Signalwort „beim“ (= bei dem) macht aus dem Verb „lesen“ ein Nomen.} vergesse{V vergessen} ich die Zeit{N die}.','Im Dunkeln{N das|„im Dunkeln“: Das Signalwort „im“ (= in dem) macht aus dem Adjektiv „dunkel“ ein Nomen.} sehen{V sehen} Katzen{N die Katzen} gut{A}.','Die Freude{N die|Gefühle sind Nomen, auch wenn man sie nicht anfassen kann: die Freude.} über das Geschenk{N das} war{V sein|„war“ ist die Vergangenheit von „sein“.} riesig{A}.','Ich wünsche{V wünschen} dir alles Gute{N das|„alles Gute“: Nach „alles“, „etwas“ oder „nichts“ wird aus einem Adjektiv ein Nomen.} zum Geburtstag{N der}.','Der Junge{N der} lief{V laufen|„lief“ ist die Vergangenheit von „laufen“.} schneller{A schnell|„schneller“ ist eine Steigerung: schnell – schneller – am schnellsten.} als sein Freund{N der}.','Die Wahrheit{N die|Wörter mit -heit, -keit, -ung oder -nis am Ende sind immer Nomen: die Wahrheit.} ist{V sein} manchmal unangenehm{A}.','Die Zeitung{N die|Wörter mit -ung am Ende sind immer Nomen: die Zeitung.} lag{V liegen|„lag“ ist die Vergangenheit von „liegen“.} auf dem runden{A rund} Tisch{N der}.','Etwas Neues{N das|„etwas Neues“: Nach „etwas“ wird aus dem Adjektiv „neu“ ein Nomen. Darum schreibt man es groß.} macht{V machen} mich neugierig{A}.','Die Freundlichkeit{N die|Wörter mit -keit am Ende sind immer Nomen: die Freundlichkeit.} der Verkäuferin{N die} gefiel{V gefallen|„gefiel“ ist die Vergangenheit von „gefallen“.} meiner Mutter{N die}.','Beim Laufen{N das|„beim Laufen“: Das Signalwort „beim“ macht aus dem Verb „laufen“ ein Nomen.} wurde{V werden|„wurde“ ist die Vergangenheit von „werden“.} mir heiß{A}.']};
+const WROLE={N:['Nomen','#2563d9'],V:['Verb','#e0302f'],A:['Adjektiv','#1f9a48']};
+const WPENS={1:'N',2:'NV',3:'NVA',4:'NVA',5:'NVA'};
+const BEGL=['der','die','das','den','dem','des','ein','eine','einen','einem','einer','eines','mein','meine','meinen','meinem','meiner','dein','deine','sein','seine','seinem','seinen','ihre','ihrem','ihren','ihrer','unser','unsere','kein','keine','keinen'];
+const PRON=['ich','du','er','sie','es','wir','ihr','mich','mir','dich','dir','uns','euch','ihn','ihm','ihnen','man','alles','etwas'];
+const PRAEP=['auf','in','im','an','am','aus','mit','nach','von','vom','zu','zum','zur','bei','beim','über','unter','vor','hinter','neben','durch','gegen','für','ins','um'];
+const KONJ=['und','oder','aber','weil','dass','als','wenn'];
+
+/* ================= SATZGLIEDER =================
+   Satzglieder mit | getrennt. S Subjekt · P Prädikat (mit Grundform) · A Akkusativobjekt · D Dativobjekt · Z Zeit · O Ort */
+const SG={
+1:['Lena{S} | malt{P malen} | ein Bild{A}','Der Hund{S} | schläft{P schlafen}','Die Sonne{S} | scheint{P scheinen}','Mein Freund{S} | spielt{P spielen} | Fußball{A}','Das Baby{S} | weint{P weinen}','Oma{S} | strickt{P stricken} | einen Schal{A}','Der Vogel{S} | singt{P singen} | ein Lied{A}','Im Garten{O} | wächst{P wachsen} | Gemüse{S}','Tim{S} | trinkt{P trinken} | Saft{A}','Die Katze{S} | jagt{P jagen} | eine Maus{A}','Der Bus{S} | kommt{P kommen} | gleich{Z}','Papa{S} | liest{P lesen} | die Zeitung{A}'],
+2:['Der Hase{S} | frisst{P fressen} | eine Möhre{A}','Am Nachmittag{Z} | spielt{P spielen} | Mia{S} | Klavier{A}','Der Lehrer{S} | erklärt{P erklären} | die Aufgabe{A}','Im Zoo{O} | schläft{P schlafen} | der Löwe{S}','Meine Schwester{S} | tanzt{P tanzen} | im Wohnzimmer{O}','Morgen{Z} | besucht{P besuchen} | Opa{S} | uns{A}','Ein Flugzeug{S} | fliegt{P fliegen} | über dem Haus{O}','Der Koch{S} | rührt{P rühren} | die Suppe{A}','Jeden Tag{Z} | füttert{P füttern} | Ben{S} | seine Fische{A}','Die Feuerwehr{S} | löscht{P löschen} | das Feuer{A}','Auf dem Dach{O} | sitzt{P sitzen} | eine Katze{S}','Der Clown{S} | zeigt{P zeigen} | einen Trick{A}'],
+3:['Der Junge{S} | baut{P bauen} | ein Baumhaus{A}','Einen Brief{A} | schreibt{P schreiben} | Lisa{S}','Mama{S} | kauft{P kaufen} | im Supermarkt{O} | Milch{A}','Der Igel{S} | sucht{P suchen} | im Laub{O} | Futter{A}','Am Montag{Z} | schreibt{P schreiben} | die Klasse{S} | einen Test{A}','Den Ball{A} | fängt{P fangen} | der Torwart{S}','Paul{S} | putzt{P putzen} | seine Zähne{A}','Die Biene{S} | sammelt{P sammeln} | Nektar{A}','Opa{S} | repariert{P reparieren} | das Fahrrad{A}','Einen Schneemann{A} | baut{P bauen} | Emma{S} | im Garten{O}','Der Bauer{S} | melkt{P melken} | die Kuh{A}','Meine Tante{S} | backt{P backen} | heute{Z} | eine Torte{A}'],
+4:['Papa{S} | schenkt{P schenken} | mir{D} | ein Buch{A}','Der Opa{S} | erzählt{P erzählen} | den Kindern{D} | eine Geschichte{A}','Die Lehrerin{S} | gibt{P geben} | Tom{D} | ein Heft{A}','Dem Hund{D} | gefällt{P gefallen} | der neue Ball{S}','Lara{S} | hilft{P helfen} | ihrer Mutter{D}','Der Postbote{S} | bringt{P bringen} | uns{D} | ein Paket{A}','Mia{S} | leiht{P leihen} | ihrer Freundin{D} | einen Stift{A}','Das Eis{S} | schmeckt{P schmecken} | dem Kind{D}','Der Kellner{S} | bringt{P bringen} | dem Gast{D} | die Suppe{A}','Mama{S} | liest{P vorlesen} | mir{D} | am Abend{Z} | ein Märchen{A} | vor{P vorlesen}','Der Ritter{S} | zeigt{P zeigen} | dem König{D} | sein Schwert{A}','Dem Lehrer{D} | antwortet{P antworten} | der Schüler{S}'],
+5:['Am Morgen{Z} | räumt{P aufräumen} | Mama{S} | die Küche{A} | auf{P aufräumen}','Der Zug{S} | fährt{P abfahren} | um acht Uhr{Z} | ab{P abfahren}','Im Sommer{Z} | schwimmt{P schwimmen} | Felix{S} | im See{O}','Oma{S} | hat{P schreiben|„hat … geschrieben“ ist eine Vergangenheitsform von „schreiben“.} | mir{D} | gestern{Z} | einen Brief{A} | geschrieben{P schreiben}','Auf dem Spielplatz{O} | schaukelt{P schaukeln} | meine Schwester{S} | jeden Tag{Z}','Der Bäcker{S} | backt{P backen} | in der Nacht{Z} | frische Brötchen{A}','Nach dem Essen{Z} | ruft{P anrufen} | Papa{S} | die Oma{A} | an{P anrufen}','Im Wald{O} | findet{P finden} | der Förster{S} | einen verletzten Vogel{A}','Heute{Z} | bringt{P mitbringen} | Lea{S} | ihrem Lehrer{D} | Blumen{A} | mit{P mitbringen}','In der Pause{Z} | gibt{P geben} | Max{S} | seinem Freund{D} | einen Apfel{A}','Der Arzt{S} | hat{P untersuchen|„hat … untersucht“ ist eine Vergangenheitsform von „untersuchen“.} | das Kind{A} | im Krankenhaus{O} | untersucht{P untersuchen}','Am Wochenende{Z} | zeigt{P zeigen} | der Opa{S} | seinem Enkel{D} | im Garten{O} | ein Vogelnest{A}']};
+const GROLE={S:['Subjekt','#f07800','Subjekt'],P:['Prädikat','#e0302f','Prädikat'],A:['Akkusativobjekt','#1f9a48','Akkusativ'],D:['Dativobjekt','#2563d9','Dativ'],Z:['Zeitangabe','#8b5cf6','Zeit'],O:['Ortsangabe','#0e9fb8','Ort']};
+const GPENS={1:'P',2:'SP',3:'SPA',4:'SPAD',5:'SPADZO'};
+const PEN_LABEL={S:'Subjekt',P:'Prädikat',A:'Wen/Was?',D:'Wem?',Z:'Wann?',O:'Wo?'};
+const LOW=['der','die','das','den','dem','ein','eine','einen','einem','mein','meine','meinem','meinen','am','im','in','auf','an','um','nach','vor','heute','gestern','morgen','jeden','jede','über','bei','mit','zum','zur'];
+
+/* ================= ZEITFORMEN =================
+   e = erkennen: [Satz, G/V, Verb im Satz, Grundform, Gegenwart, Vergangenheit, Signalwort, Hinweis]
+   m = einsetzen: [Satz mit ___, [richtig, falsch, falsch], Grundform, Gegenwart, Vergangenheit, Hinweis]
+   Hinweis: r = regelmäßig, u = unregelmäßig, sonst eigener Text */
+const ZF={
+1:[['e','Gestern spielte ich Fußball.','V','spielte','spielen','ich spiele','ich spielte','Gestern','r'],['e','Heute kocht Papa Spaghetti.','G','kocht','kochen','Papa kocht','Papa kochte','Heute','r'],['e','Letzte Woche besuchte uns Oma.','V','besuchte','besuchen','Oma besucht','Oma besuchte','Letzte Woche','r'],['e','Jetzt malt Lisa ein Bild.','G','malt','malen','Lisa malt','Lisa malte','Jetzt','r'],['e','Gestern regnete es den ganzen Tag.','V','regnete','regnen','es regnet','es regnete','Gestern','r'],['e','Heute lacht die Sonne.','G','lacht','lachen','die Sonne lacht','die Sonne lachte','Heute','r'],['e','Früher wohnten wir in Berlin.','V','wohnten','wohnen','wir wohnen','wir wohnten','Früher','r'],['e','Jetzt baut Max einen Turm.','G','baut','bauen','Max baut','Max baute','Jetzt','r'],['e','Gestern kaufte Mama Brot.','V','kaufte','kaufen','Mama kauft','Mama kaufte','Gestern','r'],['e','Heute tanzen wir im Garten.','G','tanzen','tanzen','wir tanzen','wir tanzten','Heute','r'],['e','Vorhin klingelte das Telefon.','V','klingelte','klingeln','das Telefon klingelt','das Telefon klingelte','Vorhin','r'],['e','Im Moment hört Ben Musik.','G','hört','hören','Ben hört','Ben hörte','Im Moment','r']],
+2:[['e','Der Hund bellte.','V','bellte','bellen','der Hund bellt','der Hund bellte','','r'],['e','Wir lachen viel.','G','lachen','lachen','wir lachen','wir lachten','','r'],['e','Die Kinder spielten im Hof.','V','spielten','spielen','die Kinder spielen','die Kinder spielten','','r'],['e','Oma strickt einen Schal.','G','strickt','stricken','Oma strickt','Oma strickte','','r'],['e','Ich machte meine Hausaufgaben.','V','machte','machen','ich mache','ich machte','','r'],['e','Der Vogel baut ein Nest.','G','baut','bauen','der Vogel baut','der Vogel baute','','r'],['e','Papa reparierte das Auto.','V','reparierte','reparieren','Papa repariert','Papa reparierte','','r'],['e','Lena hüpft auf einem Bein.','G','hüpft','hüpfen','Lena hüpft','Lena hüpfte','','r'],['e','Wir warteten auf den Bus.','V','warteten','warten','wir warten','wir warteten','','r'],['e','Tom sucht seinen Schuh.','G','sucht','suchen','Tom sucht','Tom suchte','','r'],['e','Die Katze kletterte auf den Baum.','V','kletterte','klettern','die Katze klettert','die Katze kletterte','','r'],['e','Mama lobt mich.','G','lobt','loben','Mama lobt','Mama lobte','','r']],
+3:[['e','Der Junge lief nach Hause.','V','lief','laufen','der Junge läuft','der Junge lief','','u'],['e','Wir gehen ins Schwimmbad.','G','gehen','gehen','wir gehen','wir gingen','','u'],['e','Die Katze trank Milch.','V','trank','trinken','die Katze trinkt','die Katze trank','','u'],['e','Lena singt ein Lied.','G','singt','singen','Lena singt','Lena sang','','u'],['e','Der Ritter ritt durch den Wald.','V','ritt','reiten','der Ritter reitet','der Ritter ritt','','u'],['e','Ich sehe einen Regenbogen.','G','sehe','sehen','ich sehe','ich sah','','u'],['e','Das Kind schlief tief und fest.','V','schlief','schlafen','das Kind schläft','das Kind schlief','','u'],['e','Papa fährt mit dem Auto.','G','fährt','fahren','Papa fährt','Papa fuhr','','u'],['e','Der Schneemann war sehr groß.','V','war','sein','der Schneemann ist','der Schneemann war','','u'],['m','Gestern ___ wir Verstecken.',['spielten','spielen','spielt'],'spielen','wir spielen','wir spielten','r'],['m','Letzte Woche ___ Oma uns.',['besuchte','besucht','besuchen'],'besuchen','Oma besucht','Oma besuchte','r'],['m','Heute ___ ich mein Zimmer auf.',['räume','räumte','räumen'],'aufräumen','ich räume … auf','ich räumte … auf','r'],['m','Gestern ___ es stark.',['regnete','regnet','regnen'],'regnen','es regnet','es regnete','r'],['m','Vorhin ___ der Hund laut.',['bellte','bellt','bellen'],'bellen','der Hund bellt','der Hund bellte','r'],['m','Jetzt ___ du die Tür.',['öffnest','öffnetest','öffnen'],'öffnen','du öffnest','du öffnetest','r']],
+4:[['m','Gestern ___ ich ins Kino.',['ging','gehte','gehe'],'gehen','ich gehe','ich ging','u'],['m','Gestern ___ wir Pizza.',['aßen','essten','essen'],'essen','wir essen','wir aßen','u'],['m','Letzten Sommer ___ wir ans Meer.',['fuhren','fahrten','fahren'],'fahren','wir fahren','wir fuhren','u'],['m','Heute ___ Tim ein Buch.',['liest','las','lest'],'lesen','Tim liest','Tim las','u'],['m','Gestern ___ der Hund über den Zaun.',['sprang','springte','springt'],'springen','der Hund springt','der Hund sprang','u'],['m','Vorhin ___ Lena ihre Freundin.',['sah','sehte','sieht'],'sehen','Lena sieht','Lena sah','u'],['m','Jetzt ___ das Baby.',['schläft','schlief','schlaft'],'schlafen','das Baby schläft','das Baby schlief','u'],['m','Gestern ___ ich sehr müde.',['war','bin','seite'],'sein','ich bin','ich war','u'],['m','Letzte Woche ___ Papa einen Brief.',['schrieb','schreibte','schreibt'],'schreiben','Papa schreibt','Papa schrieb','u'],['m','Gestern ___ die Kinder laut.',['sangen','singten','singen'],'singen','die Kinder singen','die Kinder sangen','u'],['m','Heute ___ du schnell.',['läufst','liefst','laufst'],'laufen','du läufst','du liefst','u'],['m','Gestern ___ Max seine Mütze.',['fand','findete','findet'],'finden','Max findet','Max fand','u'],['e','Mia schrieb einen Brief.','V','schrieb','schreiben','Mia schreibt','Mia schrieb','','u'],['e','Der Vogel fliegt weg.','G','fliegt','fliegen','der Vogel fliegt weg','der Vogel flog weg','','u']],
+5:[['e','Ich habe den Kuchen gegessen.','V','habe … gegessen','essen','ich esse','ich aß / ich habe gegessen','','„habe … gegessen“ ist auch eine Vergangenheitsform. Sie hat zwei Teile: „haben“ oder „sein“ und ein Verb, das oft mit ge- beginnt. Man benutzt sie gern beim Erzählen.'],['e','Wir sind nach Hause gegangen.','V','sind … gegangen','gehen','wir gehen','wir gingen / wir sind gegangen','','„sind … gegangen“ ist auch eine Vergangenheitsform. Sie hat zwei Teile: „sein“ oder „haben“ und ein Verb mit ge-.'],['e','Er bringt seiner Oma Blumen.','G','bringt','bringen','er bringt','er brachte','','„bringen“ ist knifflig: In der Vergangenheit heißt es „brachte“ – mit -te, aber das Verb verändert sich trotzdem.'],['e','Sie dachte an ihren Hund.','V','dachte','denken','sie denkt','sie dachte','','„denken“ ist knifflig: denkt → dachte. Es bekommt ein -te und verändert sich trotzdem.'],['e','Ich weiß die Antwort.','G','weiß','wissen','ich weiß','ich wusste','','„wissen“ ist knifflig: ich weiß → ich wusste.'],['e','Paul rannte zum Bus.','V','rannte','rennen','Paul rennt','Paul rannte','','„rennen“ ist knifflig: rennt → rannte.'],['e','Der Torwart hat den Ball gefangen.','V','hat … gefangen','fangen','der Torwart fängt','der Torwart fing / hat gefangen','','„hat … gefangen“ ist eine Vergangenheitsform mit zwei Teilen.'],['m','Gestern ___ mir mein Bruder bei den Hausaufgaben.',['half','helfte','hilft'],'helfen','er hilft','er half','u'],['m','Letzte Woche ___ ich oft an dich.',['dachte','denkte','denke'],'denken','ich denke','ich dachte','„denken“ wird zu „dachte“ – nicht „denkte“.'],['m','Vorhin ___ Lisa den Ball weit.',['warf','werfte','wirft'],'werfen','Lisa wirft','Lisa warf','u'],['m','Früher ___ ich das nicht.',['wusste','wisste','weiß'],'wissen','ich weiß','ich wusste','„wissen“ wird zu „wusste“.'],['m','Gestern ___ Opa uns Kekse mit.',['brachte','bringte','bringt'],'mitbringen','Opa bringt … mit','Opa brachte … mit','„bringen“ wird zu „brachte“ – nicht „bringte“.'],['m','Heute ___ du den Bus.',['nimmst','nahmst','nehmst'],'nehmen','du nimmst','du nahmst','u'],['m','Gestern ___ wir um die Wette.',['rannten','rennten','rennen'],'rennen','wir rennen','wir rannten','„rennen“ wird zu „rannten“ – nicht „rennten“.']]};
+const VSIG=['gestern','letzte','letzten','früher','vorhin'];
+
+/* ================= SATZARTEN =================
+   Verb mit *…* markiert. A Aussage · F Frage · Au Aufforderung · Ar Ausruf
+   Stufe 5: [Satzart, Ausgangssatz, [richtig, falsch, falsch], Erklärung] */
+const SA={
+1:[['Der Hund *bellt* laut.','A'],['Wo *wohnst* du?','F'],['*Komm* schnell her!','Au'],['Die Sonne *scheint*.','A'],['Wie *heißt* du?','F'],['*Räum* dein Zimmer auf!','Au'],['Wir *spielen* im Garten.','A'],['*Hast* du Hunger?','F'],['*Sei* bitte leise!','Au'],['Oma *backt* einen Kuchen.','A'],['Wann *beginnt* die Schule?','F'],['*Pass* gut auf!','Au']],
+2:[['Mein Bruder *spielt* Gitarre.','A'],['Warum *weint* das Baby?','F'],['*Gib* mir bitte den Stift!','Au'],['Was *machst* du am Wochenende?','F'],['Im Zoo *gibt* es Elefanten.','A'],['*Mach* das Licht aus!','Au'],['Wer *hat* meinen Ball?','F'],['Der Zug *kommt* gleich.','A'],['*Hör* mir gut zu!','Au'],['Wohin *fährst* du in den Ferien?','F'],['Lena *liest* gern Comics.','A'],['*Wasch* dir die Hände!','Au']],
+3:[['*Kommst* du mit ins Kino?','F'],['*Komm* mit ins Kino!','Au'],['Du *kommst* mit ins Kino.','A'],['*Spielst* du mit mir?','F'],['*Spiel* mit mir!','Au'],['Morgen *spielen* wir Fußball.','A'],['*Kannst* du schwimmen?','F'],['*Bring* bitte den Müll raus!','Au'],['Heute *gehen* wir schwimmen.','A'],['*Hast* du das gesehen?','F'],['*Seid* bitte ruhig!','Au'],['Am Abend *liest* Papa vor.','A']],
+4:[['Was für ein schöner Tag!','Ar'],['Das *ist* ja super!','Ar'],['Wie groß du geworden *bist*!','Ar'],['Hurra, wir *haben* gewonnen!','Ar'],['Au, das *tut* weh!','Ar'],['Warum *ist* der Himmel blau?','F'],['Der Himmel *ist* heute blau.','A'],['*Zieh* deine Jacke an!','Au'],['*Bist* du schon wach?','F'],['Mein Hamster *heißt* Krümel.','A'],['*Vergiss* deine Brotdose nicht!','Au'],['Wer *klopft* da an die Tür?','F']],
+5:[['Fragesatz','Tim spielt Fußball.',['Spielt Tim Fußball?','Spielt Tim Fußball.','Spiel Fußball, Tim!'],'Beim Fragesatz ohne Fragewort wandert das Verb „spielt“ ganz nach vorne, an die 1. Stelle. Am Ende steht ein Fragezeichen.'],['Aufforderungssatz','Du räumst dein Zimmer auf.',['Räum dein Zimmer auf!','Räumst du dein Zimmer auf?','Du räumst dein Zimmer auf?'],'Beim Aufforderungssatz steht das Verb ganz vorne und das „du“ fällt weg: „Räum …!“ Am Ende steht ein Ausrufezeichen.'],['Fragesatz mit Fragewort','Der Bus kommt um acht Uhr.',['Wann kommt der Bus?','Wann der Bus kommt?','Kommt der Bus wann.'],'Das Fragewort „Wann“ steht ganz vorne. Gleich danach kommt das Verb „kommt“.'],['Aussagesatz','Hast du einen Hund?',['Du hast einen Hund.','Hast du einen Hund.','Hab einen Hund!'],'Beim Aussagesatz steht das Verb „hast“ an der 2. Stelle, nach „Du“. Am Ende steht ein Punkt.'],['Aufforderungssatz','Ihr seid leise.',['Seid leise!','Seid ihr leise?','Ihr seid leise?'],'Spricht man mehrere Kinder an, heißt die Aufforderung „Seid leise!“. Das „ihr“ fällt weg und das Verb steht vorne.'],['Fragesatz mit Fragewort','Mia wohnt in Köln.',['Wo wohnt Mia?','Wo Mia wohnt?','Wohnt Mia wo.'],'„Wo“ fragt nach dem Ort. Nach dem Fragewort kommt gleich das Verb „wohnt“.'],['Ausrufesatz','Das Eis ist lecker.',['Das Eis ist ja lecker!','Ist das Eis lecker?','Iss das Eis!'],'Ein Ausrufesatz zeigt ein starkes Gefühl. Das kleine Wort „ja“ und das Ausrufezeichen machen aus der Aussage einen Ausruf.'],['Aussagesatz','Schließ bitte das Fenster!',['Du schließt das Fenster.','Schließt du das Fenster?','Schließ das Fenster.'],'Beim Aussagesatz kommt „Du“ zurück, und das Verb „schließt“ steht an der 2. Stelle. Am Ende steht ein Punkt.'],['Fragesatz','Du kannst gut malen.',['Kannst du gut malen?','Du kannst gut malen.','Mal gut!'],'Das Verb „kannst“ wandert an die 1. Stelle, und am Ende kommt ein Fragezeichen.'],['Aufforderungssatz','Du gibst mir das Buch.',['Gib mir das Buch!','Gibst du mir das Buch?','Du gibst mir das Buch?'],'Bei „geben“ ändert sich das Verb in der Aufforderung: du gibst → Gib! Das Verb steht vorne.'],['Fragesatz mit Fragewort','Jonas isst einen Apfel.',['Was isst Jonas?','Was Jonas isst?','Isst Jonas was.'],'„Was“ fragt nach der Sache. Nach dem Fragewort kommt gleich das Verb „isst“.']]};
+const SNAME={A:'Aussagesatz',F:'Fragesatz',Au:'Aufforderungssatz',Ar:'Ausrufesatz'};
+const SSUB={A:'erzählt etwas',F:'fragt etwas',Au:'jemand soll etwas tun',Ar:'zeigt ein Gefühl'};
+const FRAGE=['wer','wie','was','wann','wo','warum','wieso','weshalb','wohin','woher','welche','welcher','welches','wem','wen'];
+
+/* ================= STUFEN & TEXTE ================= */
+const TOP={w:'Wortarten',z:'Zeitformen',g:'Satzglieder',s:'Satzarten',m:'Gemischt'};
+const INFO={
+w:['Nur Nomen finden.','Nomen und Verben finden.','Nomen, Verben und Adjektive finden.','Alle drei in längeren Sätzen – auch Verben in der Vergangenheit.','Knifflig: Aus Verben und Adjektiven werden Nomen (das Schwimmen, etwas Neues), und Gefühle sind auch Nomen.'],
+z:['Gegenwart oder Vergangenheit? Ein Signalwort wie „gestern“ oder „heute“ hilft dir.','Ohne Signalwort – schau dir das Verb genau an.','Verben, die sich verändern (ging, sah) – und die richtige Form einsetzen.','Veränderte Verben selbst einsetzen.','Knifflige Verben (brachte, wusste) und die zweite Vergangenheit (ich habe gespielt).'],
+g:['Das Prädikat (Verb) finden.','Subjekt und Prädikat finden.','Dazu das Akkusativobjekt (Wen oder was?).','Dazu das Dativobjekt (Wem?).','Dazu Zeit (Wann?) und Ort (Wo?) – und Prädikate aus zwei Teilen.'],
+s:['Aussage, Frage oder Aufforderung? Das Satzzeichen am Ende hilft dir.','Das Satzzeichen ist versteckt – achte auf das Verb.','Knifflig: Kommst du mit? – Komm mit! – Du kommst mit.','Jetzt kommt der Ausrufesatz dazu.','Sätze umbauen: aus einer Aussage eine Frage machen und mehr.'],
+m:null};
+const LCOL=['#1f9a48','#2ec4e6','#ff7a00','#e0302f','#8b5cf6'];
+const TCOL={w:'#2563d9',z:'#ff7a00',g:'#1f9a48',s:'#e0302f',m:'#8b5cf6'};
+const MERK={
+w:`<h3>Wortarten</h3><p><span class="chip" style="background:#2563d9">Nomen</span> sind Namen für Menschen, Tiere, Dinge und Gefühle. Man schreibt sie groß. <b>Probe:</b> Passt „der“, „die“ oder „das“ davor? → der Hund, die Freude.</p><p><span class="chip" style="background:#e0302f">Verben</span> sagen, was jemand tut oder was passiert. <b>Probe:</b> Passt „ich“ davor? → ich renne, ich bin.</p><p><span class="chip" style="background:#1f9a48">Adjektive</span> sagen, wie etwas ist. <b>Probe:</b> Kann man es steigern? → groß – größer – am größten.</p><p><b>Trick:</b> Steht „das“, „beim“, „im“ oder „etwas“ davor, kann aus einem Verb oder Adjektiv ein Nomen werden: das Schwimmen, etwas Neues.</p>`,
+z:`<h3>Zeitformen</h3><p><b>Gegenwart:</b> Es passiert jetzt oder immer wieder. → Ich spiele.</p><p><b>Vergangenheit:</b> Es ist schon vorbei. → Ich spielte.</p><p><b>Signalwörter:</b> heute, jetzt → Gegenwart. Gestern, früher, vorhin → Vergangenheit.</p><p><b>Regelmäßige Verben</b> bekommen ein -te: spielen → spielte.</p><p><b>Unregelmäßige Verben</b> verändern sich: gehen → ging, sehen → sah, sein → war.</p><p><b>Zweite Vergangenheit</b> (zum Erzählen): ich habe gespielt, ich bin gegangen.</p>`,
+g:`<h3>Satzglieder</h3><p><b>Umstellprobe:</b> Stell den Satz um. Wörter, die zusammenbleiben, sind ein Satzglied. → Lena malt ein Bild. / Ein Bild malt Lena.</p><p><span class="chip" style="background:#e0302f">Prädikat</span> das Verb. Im Aussagesatz steht es an 2. Stelle.</p><p><span class="chip" style="background:#f07800">Subjekt</span> Frage: Wer oder was …?</p><p><span class="chip" style="background:#1f9a48">Akkusativobjekt</span> Frage: Wen oder was …?</p><p><span class="chip" style="background:#2563d9">Dativobjekt</span> Frage: Wem …?</p><p><span class="chip" style="background:#8b5cf6">Zeitangabe</span> Frage: Wann …?  <span class="chip" style="background:#0e9fb8">Ortsangabe</span> Frage: Wo …?</p>`,
+s:`<h3>Satzarten</h3><p><b>Aussagesatz</b> erzählt etwas. Verb an 2. Stelle. Am Ende: <b>.</b></p><p><b>Fragesatz</b> fragt etwas. Verb ganz vorne – oder Fragewort vorne und gleich danach das Verb. Am Ende: <b>?</b></p><p><b>Aufforderungssatz</b> sagt, was jemand tun soll. Verb ganz vorne, „du“ fällt weg. Am Ende: <b>!</b></p><p><b>Ausrufesatz</b> zeigt ein starkes Gefühl (Freude, Staunen, Schmerz). Am Ende: <b>!</b></p>`};
+MERK.m=MERK.w+MERK.z+MERK.g+MERK.s;
+
+const JOKES=['Grammatik-Alarm: Kein Wort ist vor dir sicher!','Das Verb hat gerade vor Freude einen Purzelbaum geschlagen.','Die Nomen ziehen vor dir den Hut – und schreiben ihn groß.','Huuuh-huuuh! Die Eulenschule ist stolz auf dich.','Das Adjektiv sagt: Du bist großartig, großartiger, am großartigsten!','Superhirn-Alarm!','Selbst das Subjekt fragt: Wer oder was ist so schlau? – DU!','Dein Gehirn hat gerade geglitzert.','Volltreffer! Mitten ins Grammatik-Tor!','Der Satz ist so stolz auf dich, er macht gleich drei Ausrufezeichen!!!','Gestern konntest du das. Heute kannst du es noch besser!','Schlauer als ein Fuchs mit Brille!','Kuckuck! Der Fehlerteufel hat sich versteckt.','Das Prädikat steht an 2. Stelle – du stehst an 1. Stelle!','Die Wörter machen eine Party für dich.','Mein Federhalter ist vor Freude umgefallen.'];
+let lastJ=-1;const joke=()=>{let k;do{k=R(0,JOKES.length-1)}while(k===lastJ);lastJ=k;return JOKES[k]};
+
+/* ================= ZUSTAND ================= */
+let S={t:'w',l:1};try{Object.assign(S,JSON.parse(localStorage.getItem('gw-set')||'{}'))}catch(e){}
+if(!TOP[S.t])S.t='w';if(!(S.l>=1&&S.l<=5))S.l=1;
+let pts=0;try{pts=+localStorage.getItem('gw-pts')||0}catch(e){}
+let round=[],idx=0,task=null,tries=0,done=false,pen='';
+
+/* ================= PARSER ================= */
+function splitAnn(a){if(a==null)return{r:'',b:'',n:''};const[c,...n]=a.split('|');const sp=c.indexOf(' ');return{r:sp<0?c:c.slice(0,sp),b:sp<0?'':c.slice(sp+1),n:n.join('|')}}
+function parseW(str,l){
+ const toks=str.match(/[^\s{]+(?:\{[^}]*\})?[.,!?]*/g).map((t,i)=>{const m=t.match(/^([^{.,!?]+)(?:\{([^}]*)\})?([.,!?]*)$/);const a=splitAnn(m[2]);return{w:m[1],p:m[3],r:a.r,b:a.b,n:a.n,i}});
+ return{k:'w',l,toks,text:toks.map(t=>t.w+t.p).join(' ')};
+}
+function parseG(str,l){
+ const toks=str.split(' | ').map((c,i)=>{const m=c.match(/^(.+?)\{([^}]*)\}$/);const a=splitAnn(m[2]);return{w:m[1],p:'',r:a.r,b:a.b,n:a.n,i}});
+ toks[toks.length-1].p='.';
+ return{k:'g',l,toks,text:toks.map(t=>t.w).join(' ')+'.'};
+}
+function mkTask(k,l,e){
+ if(k==='w')return parseW(e,l);
+ if(k==='g')return parseG(e,l);
+ if(k==='z')return e[0]==='e'?{k:'z',l,ty:'e',s:e[1],z:e[2],v:e[3],inf:e[4],pr:e[5],pa:e[6],sig:e[7],n:e[8]}:{k:'z',l,ty:'m',s:e[1],o:e[2],inf:e[3],pr:e[4],pa:e[5],n:e[6]};
+ if(k==='s')return l===5?{k:'s',l,ty:'u',target:e[0],src:e[1],o:e[2],n:e[3]}:{k:'s',l,ty:'e',raw:e[0],z:e[1]};
+}
+const POOLS={w:WA,g:SG,z:ZF,s:SA};
+
+/* ================= EINSTELLUNGEN ================= */
+function save(){$('#pts').textContent=pts;try{localStorage.setItem('gw-pts',pts)}catch(e){}}
+function saveSet(){try{localStorage.setItem('gw-set',JSON.stringify(S))}catch(e){}}
+function drawSet(){
+ $('#setT').innerHTML=Object.keys(TOP).map(k=>`<button data-t="${k}" aria-pressed="${S.t===k}" style="--c:${TCOL[k]}">${TOP[k]}</button>`).join('');
+ $('#setL').innerHTML=[1,2,3,4,5].map(v=>`<button data-l="${v}" aria-pressed="${S.l===v}" style="--c:${LCOL[v-1]}">Stufe ${v}</button>`).join('');
+ $('#sum').innerHTML=`Einstellungen <small>${TOP[S.t]} · Stufe ${S.l}</small>`;
+ $('#info').textContent=S.t==='m'?`Alle vier Themen gemischt, Stufe ${S.l}.`:INFO[S.t][S.l-1];
+ $('#merk').innerHTML=MERK[S.t];
+}
+$('#setT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.t=b.dataset.t;saveSet();drawSet();newRound()});
+$('#setL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.l=+b.dataset.l;saveSet();drawSet();newRound()});
+
+/* ================= RUNDE ================= */
+function newRound(){
+ const l=S.l;let list;
+ if(S.t==='m')list=shuffle(['w','z','g','s'].flatMap(k=>shuffle([...POOLS[k][l]]).slice(0,2).map(e=>mkTask(k,l,e))));
+ else list=shuffle([...POOLS[S.t][l]]).slice(0,8).map(e=>mkTask(S.t,l,e));
+ round=list.map(t=>({...t,st:''}));idx=0;show();
+}
+function drawTrack(){$('#track').innerHTML=round.map((r,i)=>`<i class="${r.st} ${i===idx&&!r.st?'now':''}"></i>`).join('')}
+function owl(t){$('#owl').textContent=t}
+function pens(){return task.k==='w'?WPENS[task.l]:task.k==='g'?GPENS[task.l]:''}
+function roleOf(k,r){return k==='w'?WROLE[r]:GROLE[r]}
+function expected(t){const p=pens();return t.r&&p.includes(t.r)?t.r:''}
+const PLUR={N:'Nomen',V:'Verben',A:'Adjektive'};
+function namesList(p,k){const n=[...p].map(r=>`<b style="color:${roleOf(k,r)[1]}">${PLUR[r]}</b>`);return n.length>1?n.slice(0,-1).join(', ')+' und '+n.at(-1):n[0]}
+
+function show(){
+ task=round[idx];tries=0;done=false;
+ $('#card').style.setProperty('--sh',['var(--pink)','var(--sky)','var(--org)','var(--grn)'][idx%4]);
+ const head=`<p class="how">Aufgabe ${idx+1} von ${round.length} · ${TOP[task.k]} · Stufe ${task.l}</p>`;
+ let h='';
+ if(task.k==='w'||task.k==='g'){
+  const p=pens();pen=p[0];task.user=task.toks.map(()=>'');
+  const instr=task.k==='w'?`Markiere alle ${namesList(p,'w')}.`:p.length===1?'Markiere das <b style="color:#e0302f">Prädikat</b>.':'Markiere die Satzglieder mit der passenden Farbe.';
+  h=`${head}<p class="task">${instr}</p>
+  ${p.length>1?`<div class="pens" id="pens">${[...p].map(r=>`<button data-r="${r}" style="--c:${roleOf(task.k,r)[1]}" class="${r===pen?'on':''}">${task.k==='g'?PEN_LABEL[r]:roleOf(task.k,r)[0]}</button>`).join('')}<button data-r="" class="rub">Radierer</button></div>`:''}
+  <div class="sent" id="sent">${task.toks.map((t,i)=>`<span class="tw"><button class="tk ${task.k==='g'?'ch':''}" data-i="${i}" data-m="" data-tag="">${esc(t.w)}</button>${t.p?`<span class="pn">${esc(t.p)}</span>`:''}</span>`).join('')}</div>
+  <div class="bar"><button class="btn" id="chk">Prüfen</button><button class="btn alt" id="tip">Tipp</button><button class="btn alt" id="sol" hidden>Lösung &amp; Erklärung</button></div>`;
+  owl(task.k==='w'?(p.length===1?'Tippe alle Nomen an. Tipp: Passt „der“, „die“ oder „das“ davor?':'Wähle oben eine Farbe und tippe dann auf die passenden Wörter.'):(p.length===1?'Welches Satzglied ist das Verb? Es steht im Aussagesatz an 2. Stelle.':'Wähle eine Farbe und tippe auf das Satzglied. Frag immer: Wer? Wen? Wem? Wann? Wo?'));
+ }else if(task.k==='z'){
+  if(task.ty==='e'){
+   const sh=task.l<=2?hl(task.s,task.v):esc(task.s);
+   h=`${head}<p class="task">Steht der Satz in der Gegenwart oder in der Vergangenheit?</p><p class="show">${sh}</p>
+   <div class="ch3 two" id="opts"><button data-v="G">Gegenwart<small>jetzt</small></button><button data-v="V">Vergangenheit<small>schon vorbei</small></button></div>`;
+   owl(task.l===1?'Achte auf das erste Wort: Ist es jetzt oder schon vorbei?':task.l<=2?'Schau dir das unterstrichene Verb an.':'Finde zuerst das Verb. Ist es jetzt oder schon vorbei?');
+  }else{
+   task.oo=shuffle([...task.o]);
+   h=`${head}<p class="task">Welche Form von „${esc(task.inf)}“ passt in die Lücke?</p><p class="show">${esc(task.s).replace('___','<span class="gap">?</span>')}</p>
+   <div class="ch3" id="opts">${task.oo.map(o=>`<button data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+   owl('Das erste Wort verrät dir, ob es jetzt passiert oder schon vorbei ist.');
+  }
+  h+=`<div class="bar"><button class="btn alt" id="tip">Tipp</button><button class="btn alt" id="sol" hidden>Lösung &amp; Erklärung</button></div>`;
+ }else{
+  if(task.ty==='e'){
+   const clean=task.raw.replace(/\*/g,''),vis=task.l===1;
+   const body=vis?esc(clean):esc(clean.slice(0,-1))+'<span class="hole" aria-label="verstecktes Satzzeichen"></span>';
+   const types=task.l>=4?['A','F','Au','Ar']:['A','F','Au'];
+   h=`${head}<p class="task">Welche Satzart ist das?</p><p class="show">${body}</p>
+   <div class="ch3 two" id="opts">${types.map(z=>`<button data-v="${z}">${SNAME[z].replace('Aufforderungssatz','Aufforderungs&shy;satz')}<small>${SSUB[z]}</small></button>`).join('')}</div>`;
+   owl(vis?'Schau auf das Satzzeichen am Ende!':'Das Satzzeichen ist versteckt. Wo steht das Verb?');
+  }else{
+   task.oo=shuffle([...task.o]);
+   h=`${head}<p class="task">Mach aus diesem Satz einen <b>${esc(task.target)}</b>:</p><p class="show">${esc(task.src)}</p>
+   <div class="ch3" id="opts">${task.oo.map(o=>`<button data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+   owl('Überlege: Wo muss das Verb in diesem Satz stehen?');
+  }
+  h+=`<div class="bar"><button class="btn alt" id="tip">Tipp</button><button class="btn alt" id="sol" hidden>Lösung &amp; Erklärung</button></div>`;
+ }
+ $('#card').innerHTML=h;$('#why').innerHTML='';drawTrack();
+}
+function hl(s,v){
+ const parts=v.split(' … ');const toks=s.split(' ');
+ for(const p of parts){const k=toks.findIndex(t=>t.replace(/[.,!?]/g,'')===p);if(k>=0)toks[k]=`<u>${esc(toks[k].replace(/[.,!?]/g,''))}</u>${esc(toks[k].replace(/^[^.,!?]*/,''))}`}
+ return toks.map(t=>t.startsWith('<u>')?t:esc(t)).join(' ');
+}
+
+/* ================= KLICKS ================= */
+$('#card').addEventListener('click',e=>{
+ const pb=e.target.closest('#pens button');
+ if(pb&&!done){pen=pb.dataset.r;document.querySelectorAll('#pens button').forEach(b=>b.classList.toggle('on',b===pb));return}
+ const tk=e.target.closest('.tk');
+ if(tk&&!done){const i=+tk.dataset.i;const p=pens();
+  let m=task.user[i];
+  if(p.length===1)m=m?'':p;else m=(m===pen)?'':pen;
+  task.user[i]=m;paintTok(tk,m);tk.classList.remove('bad');return}
+ const ob=e.target.closest('#opts button');
+ if(ob&&!done){choose(ob);return}
+ const id=e.target.id;
+ if(id==='chk')checkMark();else if(id==='tip')tip();else if(id==='sol')(task.k==='w'||task.k==='g')?revealMark(false):revealChoice(false,null);
+ else if(id==='nx'){if(idx<round.length-1){idx++;show();scrollTo({top:0,behavior:'smooth'})}else end()}
+ else if(id==='again')newRound();
+});
+function paintTok(el,m){el.dataset.m=m;if(m){const r=roleOf(task.k,m);el.style.setProperty('--c',r[1]);el.dataset.tag=task.k==='g'?r[2]:r[0]}else{el.style.removeProperty('--c');el.dataset.tag=''}}
+
+/* ================= TIPPS ================= */
+function tip(){
+ const k=task.k,l=task.l;
+ if(k==='w'||k==='g'){
+  const p=pens(),cnt={};task.toks.forEach(t=>{const x=expected(t);if(x)cnt[x]=(cnt[x]||0)+1});
+  const parts=[...p].filter(r=>cnt[r]).map(r=>{const n=cnt[r],nm=roleOf(k,r)[0];return k==='w'?`${n} ${n>1?(r==='N'?'Nomen':r==='V'?'Verben':'Adjektive'):nm}`:`${n>1?n+' Teile für '+nm:nm+': 1'}`});
+  if(k==='w')owl(`In diesem Satz gibt es ${parts.join(', ')}. `+(l>=5?'Achtung: Auch Gefühle und Wörter nach „das“, „beim“ oder „etwas“ können Nomen sein.':'Nomen: der/die/das davor? Verben: ich … davor? Adjektive: Wie ist es?'));
+  else{const two=(cnt.P||0)>1;owl(`Frag: Was tut jemand? → Prädikat. Wer oder was? → Subjekt.`+(p.includes('A')?' Wen oder was? → Akkusativobjekt.':'')+(p.includes('D')?' Wem? → Dativobjekt.':'')+(p.includes('Z')?' Wann? Wo? → Zeit und Ort.':'')+(two?' Achtung: Das Prädikat hat hier zwei Teile!':''))}
+ }else if(k==='z'){
+  if(task.ty==='e')owl(l===1?'Heute, jetzt → Gegenwart. Gestern, früher, vorhin → Vergangenheit.':l===2?'Hat das Verb ein -te? Dann ist es oft Vergangenheit: spielte, machte.':l===5?'Achtung: „habe … gegessen“ oder „bin … gegangen“ ist auch Vergangenheit!':'Manche Verben verändern sich in der Vergangenheit ganz: gehen → ging, sehen → sah.');
+  else owl('Lies zuerst das Signalwort am Anfang: Passiert es jetzt oder ist es schon vorbei? Dann sprich die Formen laut: „heute …“ – „gestern …“.');
+ }else{
+  if(task.ty==='e')owl(l===1?'Punkt → Aussage. Fragezeichen → Frage. Ausrufezeichen → Aufforderung.':l>=4?'Ausrufesatz: zeigt ein Gefühl (Hurra! Au! Was für ein …). Aufforderung: jemand soll etwas tun.':'Steht das Verb ganz vorne? Dann ist es eine Frage oder eine Aufforderung. Steht „du“ dabei, ist es eine Frage.');
+  else owl('Aussage: Verb an 2. Stelle. Frage: Verb vorne oder Fragewort vorne. Aufforderung: Verb vorne, ohne „du“.');
+ }
+}
+
+/* ================= PRÜFEN: MARKIEREN ================= */
+function checkMark(){
+ if(task.user.every(u=>!u)){owl('Du hast noch nichts markiert.');return}
+ tries++;let bad=0,miss=0;
+ task.toks.forEach((t,i)=>{const el=$(`.tk[data-i="${i}"]`);el.classList.remove('bad');const x=expected(t);
+  if(task.user[i]!==x){if(task.user[i]){bad++;el.classList.add('bad')}else miss++}});
+ if(!bad&&!miss){revealMark(true);return}
+ if(tries>=2){revealMark(false);return}
+ owl(`Noch nicht ganz.${bad?` ${bad} Markierung${bad>1?'en sind':' ist'} falsch (rot umrandet).`:''}${miss?` ${miss} ${miss>1?'fehlen':'fehlt'} noch.`:''} Versuch es nochmal – oder lass dir die Lösung erklären.`);
+ $('#sol').hidden=false;
+}
+function revealMark(ok){
+ done=true;
+ task.toks.forEach((t,i)=>{const el=$(`.tk[data-i="${i}"]`);const x=expected(t);el.disabled=true;el.classList.remove('bad');paintTok(el,x);if(task.user[i]!==x)el.classList.add('fix')});
+ $('#pens')?.remove();
+ score(ok);
+ const items=task.toks.map((t,i)=>({t,i,x:expected(t),u:task.user[i]})).filter(o=>o.x||o.u);
+ let ump='';
+ if(task.k==='g'){const u=umstell(task);if(u)ump=`<p class="ump"><b>Umstellprobe:</b> „${esc(u)}“ – die Wörter, die beim Umstellen zusammenbleiben, sind ein Satzglied.</p>`}
+ why(ok,ump+`<h2 style="font-size:20px;margin-bottom:10px">Warum ist das so?</h2><ol>${items.map(o=>{
+  const cls=o.u===o.x?'':o.x?'f':'x';const role=o.t.r?roleOf(task.k,o.t.r):null;
+  const tag=role?`<span class="tag" style="background:${role[1]}">${role[0]}</span>`:'';
+  const ex=task.k==='w'?explainW(o.t):explainG(o.t);
+  const you=o.u!==o.x?`<p class="you">${o.u?`Du hattest „${roleOf(task.k,o.u)[0]}“ markiert.`:'Das hattest du nicht markiert.'}</p>`:'';
+  return`<li class="${cls}"><div class="snip">${esc(o.t.w)}${tag}</div><p>${ex}</p>${you}</li>`}).join('')}</ol>`);
+}
+
+/* ================= ERKLÄRUNGEN ================= */
+function explainW(t){
+ const w=t.w,lw=w.toLowerCase();let s='';
+ if(t.r==='N'){
+  if(!t.b)s=`„${esc(w)}“ ist ein Name. Namen sind auch <b>Nomen</b> und werden immer großgeschrieben.`;
+  else{const ph=t.b.includes(' ')?t.b:t.b+' '+w;s=`Probe: Passt ein Begleiter davor? „${esc(ph)}“ – ja! Also ist „${esc(w)}“ ein <b>Nomen</b>. Nomen schreibt man groß.`}
+ }else if(t.r==='V'){
+  s=`„${esc(w)}“ ist ein <b>Verb</b>. Verben sagen, was jemand tut oder was passiert. Grundform: „${esc(t.b||lw)}“.`;
+ }else if(t.r==='A'){
+  s=`„${esc(w)}“ ist ein <b>Adjektiv</b>. Adjektive sagen, wie etwas ist oder wie jemand etwas tut.`;
+  if(t.b&&t.b!==w&&!t.n)s+=` Grundform: „${esc(t.b)}“ – hier hat es eine Endung bekommen.`;
+ }else{
+  const kind=BEGL.includes(lw)?'ein <b>Begleiter</b> (Artikel). Er steht vor einem Nomen, ist aber selbst keins':PRON.includes(lw)?'ein <b>Fürwort</b> (Pronomen). Es steht für ein Nomen, ist aber selbst keins':PRAEP.includes(lw)?'ein <b>Verhältniswort</b> (Präposition). Es sagt, wo oder wie etwas ist':KONJ.includes(lw)?'ein <b>Bindewort</b>. Es verbindet Wörter oder Sätze':'ein anderes kleines Wort';
+  s=`„${esc(w)}“ ist ${kind} – also kein Nomen, kein Verb und kein Adjektiv.`;
+  if(t.i===0&&w[0]!==lw[0])s+=' Großgeschrieben ist es nur, weil es am Satzanfang steht.';
+ }
+ if(t.n)s+=' '+esc(t.n);
+ return s;
+}
+function low(t){const f=t.w.split(' ')[0];return t.i===0&&LOW.includes(f.toLowerCase())?t.w[0].toLowerCase()+t.w.slice(1):t.w}
+function gQ(task,ask,q){
+ const T=task.toks,P=T.filter(t=>t.r==='P'),p1=P[0],p2=P[1];
+ const Sx=T.find(t=>t.r==='S');
+ const PR=['mir','dir','uns','euch','ihm','ihr','mich','dich'];
+ const rest=T.filter(t=>t!==ask&&t.r!=='P'&&t!==Sx).sort((a,b)=>(PR.includes(b.w)?1:0)-(PR.includes(a.w)?1:0));
+ const seq=[p1,...(Sx&&Sx!==ask?[Sx]:[]),...rest,...(p2?[p2]:[])];
+ return q+' '+seq.map(low).join(' ')+'?';
+}
+function umstell(task){
+ const T=task.toks,P=T.filter(t=>t.r==='P'),p1=P[0],p2=P[1],Sx=T.find(t=>t.r==='S');
+ const free=T.filter(t=>t.r!=='P'&&t!==Sx);if(!Sx||!free.length)return'';
+ const PR=['mir','dir','uns','euch','ihm','ihr','mich','dich'],first=T[0];let seq;
+ if(first===Sx){const front=free.find(t=>t.r==='A')||free.find(t=>t.r==='Z'||t.r==='O')||free[0];const oth=T.filter(t=>t!==front&&t.r!=='P'&&t!==Sx);
+  seq=[front,p1,...oth.filter(t=>PR.includes(t.w)),Sx,...oth.filter(t=>!PR.includes(t.w))]}
+ else{const oth=T.filter(t=>t!==Sx&&t!==first&&t.r!=='P');const z=first.r==='Z';
+  seq=[Sx,p1,...oth.filter(t=>PR.includes(t.w)),...(z?[first]:[]),...oth.filter(t=>!PR.includes(t.w)),...(z?[]:[first])]}
+ const s=[...seq,...(p2?[p2]:[])].map(low).join(' ')+'.';
+ return s[0].toUpperCase()+s.slice(1);
+}
+function explainG(t){
+ const T=task.toks,P=T.filter(x=>x.r==='P');let s='';
+ const Q={S:'Wer oder was',A:'Wen oder was',D:'Wem',Z:'Wann',O:'Wo'};
+ if(t.r==='P'){
+  if(P.length>1&&t===P[1])return`Das ist der <b>zweite Teil des Prädikats</b> „${esc(P[0].w)} … ${esc(P[1].w)}“. Er steht ganz am Ende des Satzes.`;
+  if(P.length>1)s=`Das <b>Prädikat</b> ist das Verb. Hier hat es <b>zwei Teile</b>: „${esc(P[0].w)} … ${esc(P[1].w)}“ (von „${esc(t.b)}“). Der erste Teil steht an 2. Stelle, der zweite ganz am Ende.`;
+  else s=`Das <b>Prädikat</b> ist das Verb. Es sagt, was jemand tut oder was passiert. Im Aussagesatz steht es immer an 2. Stelle. Grundform: „${esc(t.b)}“.`;
+  const n=P.find(x=>x.n);if(n)s+=' '+esc(n.n);
+  return s;
+ }
+ const q=gQ(task,t,Q[t.r]);
+ const what={S:'Das <b>Subjekt</b> sagt, wer oder was etwas tut.',A:'Das ist das <b>Akkusativobjekt</b>. Nach ihm fragt man mit „Wen oder was?“.',D:'Das ist das <b>Dativobjekt</b>. Nach ihm fragt man mit „Wem?“.',Z:'Das ist eine <b>Zeitangabe</b>. Sie sagt, wann etwas passiert.',O:'Das ist eine <b>Ortsangabe</b>. Sie sagt, wo etwas passiert.'}[t.r];
+ s=`Frage: <i>${esc(q)}</i> → „${esc(low(t))}“. ${what}`;
+ if(!pens().includes(t.r))s+=' (Auf dieser Stufe musst du es noch nicht markieren.)';
+ return s;
+}
+
+/* ================= AUSWAHL ================= */
+function correctVal(){if(task.k==='z')return task.ty==='e'?task.z:task.o[0];return task.ty==='e'?task.z:task.o[0]}
+function choose(b){
+ const v=b.dataset.v,c=correctVal();tries++;
+ if(v===c){b.classList.add('ok');revealChoice(true,v);return}
+ b.classList.add('bad');b.disabled=true;
+ if(tries>=2||document.querySelectorAll('#opts button:not(:disabled)').length<2){revealChoice(false,v);return}
+ owl('Das stimmt noch nicht. Lies nochmal genau – du hast noch einen Versuch. Oder tippe auf „Lösung & Erklärung“.');$('#sol').hidden=false;
+}
+function revealChoice(ok,picked){
+ done=true;const c=correctVal();
+ document.querySelectorAll('#opts button').forEach(b=>{b.disabled=true;if(b.dataset.v===c&&!b.classList.contains('ok'))b.classList.add(ok?'ok':'fix')});
+ score(ok);
+ let body='';
+ if(task.k==='z'){
+  if(task.ty==='e'){
+   const G=task.z==='G';
+   body=`<p class="right">${esc(task.s)} → <b>${G?'Gegenwart':'Vergangenheit'}</b></p><ol><li><div class="snip">${esc(task.v)}</div><p>${G?`Das Verb „${esc(task.v)}“ zeigt: Es passiert <b>jetzt</b> oder immer wieder.`:`Das Verb „${esc(task.v)}“ zeigt: Es ist <b>schon vorbei</b>.`}</p><p><b>Gegenwart:</b> ${esc(task.pr)} · <b>Vergangenheit:</b> ${esc(task.pa)}</p>${task.sig?`<p>Auch das Wort „${esc(task.sig)}“ verrät es: ${G?'Es passiert jetzt.':'Es ist schon vorbei.'}</p>`:''}<p>${zNote()}</p></li></ol>`;
+  }else{
+   const full=task.s.replace('___',task.o[0]),sig=task.s.split('___')[0].trim();
+   const past=VSIG.includes(sig.split(' ')[0].toLowerCase());
+   body=`<p class="right">${esc(full)}</p><ol><li><div class="snip">${esc(task.o[0])}</div><p>„${esc(sig)}“ zeigt: ${past?'Es ist schon vorbei → <b>Vergangenheit</b>.':'Es passiert jetzt → <b>Gegenwart</b>.'}</p><p><b>Gegenwart:</b> ${esc(task.pr)} · <b>Vergangenheit:</b> ${esc(task.pa)}</p><p>${zNote()}</p>${picked&&picked!==task.o[0]?`<p class="you">Du hattest „${esc(picked)}“ gewählt.</p>`:''}</li></ol>`;
+  }
+ }else{
+  if(task.ty==='e'){
+   const clean=task.raw.replace(/\*/g,''),vm=task.raw.match(/\*([^*]+)\*/),v=vm?vm[1]:'',f=clean.split(/[ ,]/)[0];
+   let ex='';
+   if(task.z==='A')ex=`Der Satz erzählt etwas oder stellt etwas fest. Das Verb „${esc(v)}“ steht an <b>2. Stelle</b>. Am Ende steht ein <b>Punkt</b>.`;
+   else if(task.z==='F')ex=FRAGE.includes(f.toLowerCase())?`Der Satz fragt etwas. Er beginnt mit dem Fragewort „${esc(f)}“, gleich danach kommt das Verb „${esc(v)}“. Am Ende steht ein <b>Fragezeichen</b>.`:`Der Satz fragt etwas. Das Verb „${esc(v)}“ steht ganz <b>vorne</b>. Auf diese Frage antwortet man mit Ja oder Nein. Am Ende steht ein <b>Fragezeichen</b>.`;
+   else if(task.z==='Au')ex=`Der Satz sagt jemandem, was er tun soll. Das Verb „${esc(v)}“ steht ganz <b>vorne</b>, und das „du“ oder „ihr“ fällt weg. Am Ende steht ein <b>Ausrufezeichen</b>.`;
+   else{const cue=['Hurra','Au','Oh','ja','Was für','Wie'].find(c=>new RegExp('(^|[ ,])'+c+'([ ,!]|$)').test(clean));ex=`Der Satz zeigt ein <b>starkes Gefühl</b> – Freude, Staunen oder Schmerz. Niemand fragt etwas, und niemand soll etwas tun. Am Ende steht ein <b>Ausrufezeichen</b>.${cue?` Das Wort „${esc(cue)}“ verrät den Ausruf.`:''}`}
+   body=`<p class="right">${esc(clean)} → <b>${SNAME[task.z]}</b></p><ol><li><p>${ex}</p>${picked&&picked!==task.z?`<p class="you">Du hattest „${SNAME[picked]}“ gewählt.${task.z==='F'&&picked==='Au'?' Bei einer Aufforderung fehlt das „du“ – hier ist es noch da, also ist es eine Frage.':task.z==='Au'&&picked==='F'?' Bei einer Frage stünde „du“ hinter dem Verb – hier fehlt es, also ist es eine Aufforderung.':''}</p>`:''}</li></ol>`;
+  }else{
+   body=`<p class="right">${esc(task.o[0])}</p><ol><li><p>${esc(task.n)}</p>${picked&&picked!==task.o[0]?`<p class="you">Du hattest „${esc(picked)}“ gewählt.</p>`:''}</li></ol>`;
+  }
+ }
+ why(ok,`<h2 style="font-size:20px;margin:6px 0 10px">Warum ist das so?</h2>`+body);
+}
+function zNote(){
+ const n=task.n,first=s=>s.split(' / ')[0];
+ if(n==='r')return`<b>Merke:</b> „${esc(task.inf)}“ ist ein regelmäßiges Verb. In der Vergangenheit bekommt es ein <b>-te</b>: ${esc(first(task.pr))} → ${esc(first(task.pa))}.`;
+ if(n==='u')return`<b>Merke:</b> „${esc(task.inf)}“ ist ein unregelmäßiges Verb. Es bekommt kein -te, sondern <b>verändert sich</b>: ${esc(first(task.pr))} → ${esc(first(task.pa))}.`;
+ return esc(n||'');
+}
+
+/* ================= PUNKTE, ERKLÄRUNG, ENDE ================= */
+function score(ok){
+ if(ok){const g=tries===1?10:5;pts+=g;task.st=tries===1?'g':'b';save();boom()}else task.st='s';
+ $('#card .bar').innerHTML=`<button class="btn" id="nx">${idx<round.length-1?'Nächste Aufgabe':'Ergebnis ansehen'}</button>`;
+ drawTrack();
+ owl(ok?'Toll! Lies dir trotzdem kurz durch, warum es so ist.':'Kein Problem! Lies dir die Erklärung durch – bei der nächsten Aufgabe klappt’s.');
+}
+function why(ok,inner){
+ const head=`${ok?`<p class="joke">${esc(joke())}</p>`:''}<h2>${ok?(tries===1?'Alles richtig! +10 Punkte':'Richtig! +5 Punkte'):'So ist es richtig:'}</h2>`;
+ const sent=(task.k==='w'||task.k==='g')?`<p class="right">${esc(task.text)}</p>`:'';
+ $('#why').innerHTML=`<section class="why">${head}${sent}${inner}</section>`;
+ $('#nx').focus({preventScroll:true});
+}
+function boom(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const cols=['#e0302f','#ff9f1c','#ffcc2e','#1f9a48','#2563d9','#ff5fa2','#2ec4e6'];
+ for(let k=0;k<30;k++){const d=document.createElement('i');d.className='boom';d.style.left=R(2,96)+'%';d.style.background=cols[k%7];d.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
+}
+function end(){
+ const g=round.filter(r=>r.st==='g').length,st=g>=7?3:g>=5?2:g>=2?1:0;
+ $('#card').innerHTML=`<div class="end"><p class="how">Runde geschafft!</p><p class="big">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p><p style="font-size:24px;font-weight:700;margin:0">${g} von ${round.length} Aufgaben auf Anhieb richtig</p><div class="bar" style="justify-content:center;margin-top:18px"><button class="btn" id="again">Neue Runde</button></div></div>`;
+ $('#why').innerHTML='';drawTrack();if(st)boom();
+ owl(st===3?'Wahnsinn! Du bist eine echte Grammatik-Meisterin – oder ein Grammatik-Meister!':st===2?'Toll gemacht! Noch eine Runde?':'Gut geübt! Mit jeder Runde wirst du sicherer. Schau auch mal in den Merkzettel.');
+}
+save();drawSet();newRound();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
